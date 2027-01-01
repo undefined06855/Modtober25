@@ -3,6 +3,23 @@
 #include "GJBaseGameLayer.hpp"
 #include <Geode/utils/coro.hpp>
 
+namespace {
+bool isFunnySpriteEnabled(Gamemode gamemode) {
+    auto mod = geode::Mod::get();
+    switch (gamemode) {
+        case Gamemode::Cube: return mod->getSettingValue<bool>("cube");
+        case Gamemode::Ship: return mod->getSettingValue<bool>("ship");
+        case Gamemode::Ball: return mod->getSettingValue<bool>("ball");
+        case Gamemode::Ufo: return mod->getSettingValue<bool>("ufo");
+        case Gamemode::Wave: return mod->getSettingValue<bool>("wave");
+        case Gamemode::Robot: return mod->getSettingValue<bool>("robot");
+        case Gamemode::Spider: return mod->getSettingValue<bool>("spider");
+        case Gamemode::Swing: return mod->getSettingValue<bool>("swing");
+        default: return true;
+    }
+}
+}
+
 void FakeSpriteBatchNode::draw() { CCNode::draw(); }
 void FakeSpriteBatchNode::visit() { CCNode::visit(); }
 
@@ -215,6 +232,8 @@ void HookedPlayerObject::updateTrailTexture() {
     auto gamemode = (FunnySpriteGamemode)m_fields->m_currentGamemode;
     if (m_isPlatformer && gamemode == FunnySpriteGamemode::Ship) gamemode = FunnySpriteGamemode::Jetpack;
 
+    if (!isFunnySpriteEnabled(m_fields->m_currentGamemode)) return;
+
     m_iconSprite->setTexture(FunnySpriteManager::get().trailTextureForGamemode(gamemode));
     m_iconSprite->setTextureRect({ 0.f, 0.f, 32.f, 32.f });
 }
@@ -285,8 +304,30 @@ void HookedPlayerObject::update(float dt) {
 void HookedPlayerObject::updateShitVisibility() {
     auto fields = m_fields.self();
 
-    if (m_iconSprite) m_iconSprite->setVisible(false);
-    if (m_vehicleSprite) m_vehicleSprite->setVisible(false);
+    auto funnyEnabled = isFunnySpriteEnabled(fields->m_currentGamemode);
+
+    // Keep the original Geometry Dash sprites available when morphing is disabled.
+    if (m_iconSprite) m_iconSprite->setVisible(!funnyEnabled);
+    if (m_vehicleSprite) m_vehicleSprite->setVisible(!funnyEnabled);
+
+    // Robot and spider heads are removed when their custom sprites are installed.
+    // Reattach the vanilla head when that gamemode is opted out.
+    if (fields->m_currentGamemode == Gamemode::Robot && m_robotSprite && m_robotSprite->m_headSprite) {
+        auto head = m_robotSprite->m_headSprite;
+        if (funnyEnabled) {
+            if (head->getParent()) head->removeFromParent();
+        } else if (!head->getParent() && m_robotSprite->m_paSprite) {
+            m_robotSprite->m_paSprite->addChild(head, 3);
+        }
+    }
+    if (fields->m_currentGamemode == Gamemode::Spider && m_spiderSprite && m_spiderSprite->m_headSprite) {
+        auto head = m_spiderSprite->m_headSprite;
+        if (funnyEnabled) {
+            if (head->getParent()) head->removeFromParent();
+        } else if (!head->getParent() && m_spiderSprite->m_paSprite) {
+            m_spiderSprite->m_paSprite->addChild(head, 3);
+        }
+    }
 
     if (m_iconSprite && fields->m_funnySprite) {
         // cube platformer animations
@@ -316,8 +357,11 @@ void HookedPlayerObject::updateShitVisibility() {
         // fields->m_funnyRobotSprite->setRotation(m_spiderSprite->m_headSprite->getRotation());
     }
 
-    fields->m_funnySprite->setVisible(!m_isDead && fields->m_showFunnySprite);
-    fields->m_funnyVehicleSprite->setVisible(!m_isDead && fields->m_showFunnyVehicleSprite);
+    fields->m_funnySprite->setVisible(funnyEnabled && !m_isDead && fields->m_showFunnySprite);
+    fields->m_funnyVehicleSprite->setVisible(funnyEnabled && !m_isDead && fields->m_showFunnyVehicleSprite);
+
+    if (fields->m_funnyRobotSprite) fields->m_funnyRobotSprite->setVisible(funnyEnabled && !m_isDead);
+    if (fields->m_funnySpiderSprite) fields->m_funnySpiderSprite->setVisible(funnyEnabled && !m_isDead);
 }
 
 void HookedPlayerObject::patchBatchNode(cocos2d::CCSpriteBatchNode* batchNode) {

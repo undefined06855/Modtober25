@@ -63,6 +63,7 @@ bool HookedPlayerObject::init(int player, int ship, GJBaseGameLayer* gameLayer, 
 
     fields->m_currentGamemode = Gamemode::Cube;
     fields->m_isDualUpdated = false;
+    fields->m_lastFunnyEnabled = true;
 
     fields->m_showFunnySprite = true;
     fields->m_showFunnyVehicleSprite = false;
@@ -283,6 +284,12 @@ void HookedPlayerObject::update(float dt) {
     if (!shouldDoChanges()) return;
 
     auto fields = m_fields.self();
+
+    auto funnyEnabled = isFunnySpriteEnabled(fields->m_currentGamemode);
+    if (fields->m_lastFunnyEnabled != funnyEnabled) {
+        fields->m_lastFunnyEnabled = funnyEnabled;
+        updateTrailTexture();
+    }
 
     updateShitVisibility();
 

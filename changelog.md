@@ -1,7 +1,7 @@
 # ""Icon"" Kit
 
 ## v1.1.2
-- Added ability to disable effect for a specific gamemode (wip) - By [CJTG999](https://github.com/CJTG999)
+- Added ability to disable effect for a specific gamemode - By [CJTG999](https://github.com/CJTG999)
 
 ## v1.1.1
 - Dropped iOS support!!!

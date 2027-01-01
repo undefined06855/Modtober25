@@ -14,6 +14,17 @@
     "description": "Allows you to select any icon type for any gamemode!",
     "tags": [ "modtober25", "gameplay", "joke" ],
 
+    "settings": [
+        { "type": "bool", "name": "cube", "display-name": "Cube", "description": "Use Icon Kit morphing in Cube mode.", "default": true },
+        { "type": "bool", "name": "ship", "display-name": "Ship", "description": "Use Icon Kit morphing in Ship mode.", "default": true },
+        { "type": "bool", "name": "ball", "display-name": "Ball", "description": "Use Icon Kit morphing in Ball mode.", "default": true },
+        { "type": "bool", "name": "ufo", "display-name": "UFO", "description": "Use Icon Kit morphing in UFO mode.", "default": true },
+        { "type": "bool", "name": "wave", "display-name": "Wave", "description": "Use Icon Kit morphing in Wave mode.", "default": true },
+        { "type": "bool", "name": "robot", "display-name": "Robot", "description": "Use Icon Kit morphing in Robot mode.", "default": true },
+        { "type": "bool", "name": "spider", "display-name": "Spider", "description": "Use Icon Kit morphing in Spider mode.", "default": true },
+        { "type": "bool", "name": "swing", "display-name": "Swing", "description": "Use Icon Kit morphing in Swing mode.", "default": true }
+    ],
+
     "resources": {
         "sprites": [
             "resources/*.png",

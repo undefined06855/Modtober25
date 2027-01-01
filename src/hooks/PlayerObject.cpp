@@ -175,6 +175,15 @@ void HookedPlayerObject::updateFunnySprite() {
 
     auto fields = m_fields.self();
 
+    // If this gamemode is disabled, do not update or apply the custom
+    // morph sprite at all. Leave Geometry Dash's own player sprites active.
+    if (!isFunnySpriteEnabled(fields->m_currentGamemode)) {
+        fields->m_showFunnySprite = false;
+        fields->m_showFunnyVehicleSprite = false;
+        updateShitVisibility();
+        return;
+    }
+
     auto funnySpriteGamemode = (FunnySpriteGamemode)fields->m_currentGamemode;
     if (m_isPlatformer && funnySpriteGamemode == FunnySpriteGamemode::Ship) {
         funnySpriteGamemode = FunnySpriteGamemode::Jetpack;

@@ -230,13 +230,33 @@ void HookedPlayerObject::updateFunnySprite() {
 }
 
 void HookedPlayerObject::updateTrailTexture() {
-    auto gamemode = (FunnySpriteGamemode)m_fields->m_currentGamemode;
-    if (m_isPlatformer && gamemode == FunnySpriteGamemode::Ship) gamemode = FunnySpriteGamemode::Jetpack;
+    if (!m_iconSprite) return;
 
-    if (!isFunnySpriteEnabled(m_fields->m_currentGamemode)) return;
+    auto fields = m_fields.self();
+    auto modeIndex = static_cast<size_t>(fields->m_currentGamemode);
+    if (modeIndex >= 8) return;
 
-    m_iconSprite->setTexture(FunnySpriteManager::get().trailTextureForGamemode(gamemode));
-    m_iconSprite->setTextureRect({ 0.f, 0.f, 32.f, 32.f });
+    // Save the vanilla texture before replacing it. Geometry Dash changes this
+    // texture when the player changes gamemode, so keep one original per mode.
+    if (isFunnySpriteEnabled(fields->m_currentGamemode)) {
+        if (!fields->m_hasOriginalTrailTexture[modeIndex]) {
+            fields->m_originalTrailTextures[modeIndex] = m_iconSprite->getTexture();
+            fields->m_originalTrailTextureRects[modeIndex] = m_iconSprite->getTextureRect();
+            fields->m_hasOriginalTrailTexture[modeIndex] = true;
+        }
+
+        auto gamemode = (FunnySpriteGamemode)fields->m_currentGamemode;
+        if (m_isPlatformer && gamemode == FunnySpriteGamemode::Ship) {
+            gamemode = FunnySpriteGamemode::Jetpack;
+        }
+
+        m_iconSprite->setTexture(FunnySpriteManager::get().trailTextureForGamemode(gamemode));
+        m_iconSprite->setTextureRect({ 0.f, 0.f, 32.f, 32.f });
+    } else if (fields->m_hasOriginalTrailTexture[modeIndex]) {
+        // Restore the real player texture when this gamemode is opted out.
+        m_iconSprite->setTexture(fields->m_originalTrailTextures[modeIndex]);
+        m_iconSprite->setTextureRect(fields->m_originalTrailTextureRects[modeIndex]);
+    }
 }
 
 void HookedPlayerObject::createRobot(int frame) {

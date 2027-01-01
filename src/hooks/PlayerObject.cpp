@@ -341,10 +341,14 @@ void HookedPlayerObject::updateShitVisibility() {
     auto fields = m_fields.self();
 
     auto funnyEnabled = isFunnySpriteEnabled(fields->m_currentGamemode);
+    const bool isVehicleMode = fields->m_currentGamemode == Gamemode::Ship
+        || fields->m_currentGamemode == Gamemode::Ufo;
 
     // Keep the original Geometry Dash sprites available when morphing is disabled.
+    // Only show the vanilla vehicle sprite when we are actually in a vehicle
+    // gamemode; otherwise it stays stuck to modes like Wave.
     if (m_iconSprite) m_iconSprite->setVisible(!funnyEnabled);
-    if (m_vehicleSprite) m_vehicleSprite->setVisible(!funnyEnabled);
+    if (m_vehicleSprite) m_vehicleSprite->setVisible(!funnyEnabled && isVehicleMode);
 
     // Robot and spider heads are removed when their custom sprites are installed.
     // Reattach the vanilla head when that gamemode is opted out.
@@ -374,7 +378,7 @@ void HookedPlayerObject::updateShitVisibility() {
         fields->m_funnySprite->setRotation(m_iconSprite->getRotation());
     }
 
-    if (m_vehicleSprite) {
+    if (m_vehicleSprite && fields->m_funnyVehicleSprite) {
         fields->m_funnyVehicleSprite->setScaleX(m_vehicleSprite->getScaleX());
         fields->m_funnyVehicleSprite->setScaleY(m_vehicleSprite->getScaleY());
         fields->m_funnyVehicleSprite->setRotation(m_vehicleSprite->getRotation());
@@ -382,15 +386,10 @@ void HookedPlayerObject::updateShitVisibility() {
 
     if (fields->m_funnyRobotSprite) {
         fields->m_funnyRobotSprite->setColor({ 255, 255, 255 });
-        // this just doesn't work?
-        // fields->m_funnyRobotSprite->setPosition(m_robotSprite->m_headSprite->getPosition());
-        // fields->m_funnyRobotSprite->setRotation(m_robotSprite->m_headSprite->getRotation());
     }
 
     if (fields->m_funnySpiderSprite) {
         fields->m_funnySpiderSprite->setColor({ 255, 255, 255 });
-        // fields->m_funnyRobotSprite->setPosition(m_spiderSprite->m_headSprite->getPosition());
-        // fields->m_funnyRobotSprite->setRotation(m_spiderSprite->m_headSprite->getRotation());
     }
 
     fields->m_funnySprite->setVisible(funnyEnabled && !m_isDead && fields->m_showFunnySprite);

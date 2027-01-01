@@ -1,5 +1,9 @@
 # ""Icon"" Kit
 
+## v1.1.3
+- Icon kit / garage preview now respects the per-gamemode morph toggles (unchecking Wave etc. shows the normal un-morphed preview)
+- Fixed vanilla ship/vehicle sprite staying attached to Wave (and other non-vehicle modes) when morphing is disabled for that mode
+
 ## v1.1.2
 - Added ability to disable effect for a specific gamemode - By [CJTG999](https://github.com/CJTG999)
 

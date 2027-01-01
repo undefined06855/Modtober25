@@ -1,6 +1,24 @@
 #include "GJGarageLayer.hpp"
 #include "../FunnySpriteManager.hpp"
 
+namespace {
+bool isMorphEnabledForType(IconType type) {
+    auto mod = geode::Mod::get();
+    switch (type) {
+        case IconType::Cube: return mod->getSettingValue<bool>("cube");
+        case IconType::Ship: return mod->getSettingValue<bool>("ship");
+        case IconType::Ball: return mod->getSettingValue<bool>("ball");
+        case IconType::Ufo: return mod->getSettingValue<bool>("ufo");
+        case IconType::Wave: return mod->getSettingValue<bool>("wave");
+        case IconType::Robot: return mod->getSettingValue<bool>("robot");
+        case IconType::Spider: return mod->getSettingValue<bool>("spider");
+        case IconType::Swing: return mod->getSettingValue<bool>("swing");
+        case IconType::Jetpack: return mod->getSettingValue<bool>("ship");
+        default: return true;
+    }
+}
+}
+
 bool HookedGJGarageLayer::init() {
     auto fields = m_fields.self();
     fields->m_initializing = true;
@@ -13,8 +31,6 @@ bool HookedGJGarageLayer::init() {
         m_iconPages[type] = defaultPageForIconType(type);
         geode::log::debug("icon page for type {}: {}", fmt::underlying(type), m_iconPages[type]);
     }
-
-    m_playerObject->setVisible(false);
 
     auto winWidth = cocos2d::CCDirector::get()->getWinSize().width;
 
@@ -39,6 +55,9 @@ bool HookedGJGarageLayer::init() {
 
     // just in case some mod sets icons outside of gjgaragelayer onSelect
     fsm.updateRenderedSprites();
+
+    // Respect per-gamemode morph settings in the icon kit preview
+    updatePreviewVisibility();
 
     return true;
 }
@@ -75,6 +94,17 @@ void HookedGJGarageLayer::setupPage(int page, IconType type) {
     m_currentIcon = nullptr; // fixes a crash
     GJGarageLayer::setupPage(page, type);
 
+    // Keep the preview in sync with the current tab's morph setting
+    updatePreviewVisibility();
+
+    // Also refresh the FunnySprite to the current tab so the morph (when enabled)
+    // matches the selected icon for this gamemode.
+    if (fields->m_player && type <= IconType::Jetpack) {
+        fields->m_player->updateForGamemode(FunnySpriteGamemode::Cube);
+        fields->m_player->animateToGamemode((FunnySpriteGamemode)type);
+        fields->m_player->addLimbs((FunnySpriteGamemode)type);
+    }
+
     if (type > IconType::Jetpack) return;
 
     // set up cursor for currently selected icon
@@ -93,8 +123,8 @@ void HookedGJGarageLayer::setupPage(int page, IconType type) {
         if (!btn->getParent()) return;
 
         auto index = btn->getTag();
-        auto type = btn->m_iconType;
-        if (index == selectedIcon.m_index && type == selectedIcon.m_iconType) {
+        auto iconType = btn->m_iconType;
+        if (index == selectedIcon.m_index && iconType == selectedIcon.m_iconType) {
             // this is the selected icon!
             auto pos = btn->getParent()->convertToWorldSpace(btn->getPosition());
             m_cursor1->setVisible(true);
@@ -141,6 +171,7 @@ void HookedGJGarageLayer::onSelect(cocos2d::CCObject* sender) {
         fields->m_player->updateForGamemode(FunnySpriteGamemode::Cube);
         fields->m_player->animateToGamemode((FunnySpriteGamemode)m_iconType);
         fields->m_player->addLimbs((FunnySpriteGamemode)m_iconType);
+        updatePreviewVisibility();
         return;
     }
 
@@ -170,6 +201,8 @@ void HookedGJGarageLayer::onSelect(cocos2d::CCObject* sender) {
     auto pos = cast->getParent()->convertToWorldSpace(cast->getPosition());
     m_cursor1->setVisible(true);
     m_cursor1->setPosition(pos);
+
+    updatePreviewVisibility();
 }
 
 void HookedGJGarageLayer::onBack(cocos2d::CCObject* sender) {
@@ -181,5 +214,23 @@ void HookedGJGarageLayer::onBack(cocos2d::CCObject* sender) {
 
 void HookedGJGarageLayer::updateLimbs() {
     auto player = m_fields->m_player;
-    player->addLimbs(player->m_currentGamemode);
+    if (player) player->addLimbs(player->m_currentGamemode);
+}
+
+void HookedGJGarageLayer::updatePreviewVisibility() {
+    auto fields = m_fields.self();
+    if (!fields->m_player) return;
+
+    // When morphing is disabled for the currently selected gamemode tab,
+    // show Geometry Dash's own player preview instead of the warped FunnySprite.
+    bool morph = isMorphEnabledForType(m_iconType);
+
+    fields->m_player->setVisible(morph);
+    if (auto wrap = getChildByID("funny-sprite-wrap"_spr)) {
+        wrap->setVisible(morph);
+    }
+
+    if (m_playerObject) {
+        m_playerObject->setVisible(!morph);
+    }
 }

@@ -26,4 +26,5 @@ class $modify(HookedGJGarageLayer, GJGarageLayer) {
     void onBack(cocos2d::CCObject* sender);
 
     void updateLimbs();
+    void updatePreviewVisibility();
 };

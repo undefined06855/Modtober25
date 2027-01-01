@@ -26,6 +26,12 @@ class $modify(HookedPlayerObject, PlayerObject) {
         bool m_lastFunnyEnabled;
         Gamemode m_currentGamemode; // hope this doesnt desync!
 
+        // Vanilla icon textures are cached per gamemode so disabling a toggle
+        // can restore the correct Geometry Dash texture.
+        cocos2d::CCTexture2D* m_originalTrailTextures[8]{};
+        cocos2d::CCRect m_originalTrailTextureRects[8]{};
+        bool m_hasOriginalTrailTexture[8]{};
+
         bool m_showFunnySprite;
         bool m_showFunnyVehicleSprite;
     };

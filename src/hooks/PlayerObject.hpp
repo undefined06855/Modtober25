@@ -23,6 +23,7 @@ class $modify(HookedPlayerObject, PlayerObject) {
         FunnySprite* m_funnySpiderSprite;
 
         bool m_isDualUpdated;
+        bool m_lastFunnyEnabled;
         Gamemode m_currentGamemode; // hope this doesnt desync!
 
         bool m_showFunnySprite;

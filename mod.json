@@ -6,41 +6,79 @@
         "mac": "2.2091",
         "ios": "2.2091"
     },
-
     "version": "v1.1.1",
     "id": "undefined0.icon-kit",
     "name": "\"\"Icon\"\" Kit",
     "developer": "undefined0",
     "description": "Allows you to select any icon type for any gamemode!",
-    "tags": [ "modtober25", "gameplay", "joke" ],
-
-    "settings": [
-        { "type": "bool", "name": "cube", "display-name": "Cube", "description": "Use Icon Kit morphing in Cube mode.", "default": true },
-        { "type": "bool", "name": "ship", "display-name": "Ship", "description": "Use Icon Kit morphing in Ship mode.", "default": true },
-        { "type": "bool", "name": "ball", "display-name": "Ball", "description": "Use Icon Kit morphing in Ball mode.", "default": true },
-        { "type": "bool", "name": "ufo", "display-name": "UFO", "description": "Use Icon Kit morphing in UFO mode.", "default": true },
-        { "type": "bool", "name": "wave", "display-name": "Wave", "description": "Use Icon Kit morphing in Wave mode.", "default": true },
-        { "type": "bool", "name": "robot", "display-name": "Robot", "description": "Use Icon Kit morphing in Robot mode.", "default": true },
-        { "type": "bool", "name": "spider", "display-name": "Spider", "description": "Use Icon Kit morphing in Spider mode.", "default": true },
-        { "type": "bool", "name": "swing", "display-name": "Swing", "description": "Use Icon Kit morphing in Swing mode.", "default": true }
+    "tags": [
+        "modtober25",
+        "gameplay",
+        "joke"
     ],
-
+    "settings": {
+        "cube": {
+            "type": "bool",
+            "name": "Cube",
+            "description": "Use Icon Kit morphing in Cube mode.",
+            "default": true
+        },
+        "ship": {
+            "type": "bool",
+            "name": "Ship",
+            "description": "Use Icon Kit morphing in Ship mode.",
+            "default": true
+        },
+        "ball": {
+            "type": "bool",
+            "name": "Ball",
+            "description": "Use Icon Kit morphing in Ball mode.",
+            "default": true
+        },
+        "ufo": {
+            "type": "bool",
+            "name": "UFO",
+            "description": "Use Icon Kit morphing in UFO mode.",
+            "default": true
+        },
+        "wave": {
+            "type": "bool",
+            "name": "Wave",
+            "description": "Use Icon Kit morphing in Wave mode.",
+            "default": true
+        },
+        "robot": {
+            "type": "bool",
+            "name": "Robot",
+            "description": "Use Icon Kit morphing in Robot mode.",
+            "default": true
+        },
+        "spider": {
+            "type": "bool",
+            "name": "Spider",
+            "description": "Use Icon Kit morphing in Spider mode.",
+            "default": true
+        },
+        "swing": {
+            "type": "bool",
+            "name": "Swing",
+            "description": "Use Icon Kit morphing in Swing mode.",
+            "default": true
+        }
+    },
     "resources": {
         "sprites": [
             "resources/*.png",
             "resources/mapping/*.png"
         ]
     },
-
     "links": {
         "source": "https://github.com/undefined06855/Modtober25",
         "homepage": "https://icon-kit.undefined0.dev/"
     },
-
     "dependencies": {
         "geode.node-ids": "v1.24.0-beta.1"
     },
-
     "incompatibilities": {
         "saritahhh.icon_preview": {
             "version": "v1.0.0",
